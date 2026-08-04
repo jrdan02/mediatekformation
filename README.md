@@ -88,6 +88,4 @@ Il est aussi possible de supprimer une catégorie, mais cette action est soumise
 
   ## Tester l'application en ligne
   L'application est disponible en ligne à cette adresse : https://mediatekformation.fr/  <br>
-La page d'authentification est disponible en rajoutant login à l'adresse : https://mediatekformation.fr/login <br>
-Acces a login  Nom d'utilisateur: admin
-                password : 8pyBiQPdLez8ECWi
+
