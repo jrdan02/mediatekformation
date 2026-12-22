@@ -22,5 +22,6 @@ jobs:
         with:
           server: ftp.adjo4744.odns.fr
           username: mediatekformation@mediatekformation.fr
-          server-dir: /public_html/mediatekformation/
+          # Le compte FTP demarre deja dans le dossier du site.
+          server-dir: /
           password: ${{ secrets.ftp_password }}
