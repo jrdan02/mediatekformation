@@ -5,12 +5,32 @@ namespace App\Repository;
 use App\Entity\Formation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * @extends ServiceEntityRepository<Formation>
  */
 class FormationRepository extends ServiceEntityRepository
 {
+    /** Champs autorisés : ils viennent de l'URL et sont écrits dans la requête. */
+    private const CHAMPS = [
+        '' => ['title', 'publishedAt'],
+        'playlist' => ['id', 'name'],
+        'categories' => ['id', 'name'],
+    ];
+
+    private function verifierChamp(string $champ, string $table): void
+    {
+        if (!in_array($champ, self::CHAMPS[$table] ?? [], true)) {
+            throw new NotFoundHttpException('Champ inconnu.');
+        }
+    }
+
+    private function sens(string $ordre): string
+    {
+        return strtoupper($ordre) === 'DESC' ? 'DESC' : 'ASC';
+    }
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Formation::class);
@@ -36,15 +56,16 @@ class FormationRepository extends ServiceEntityRepository
      * @return Formation[]
      */
     public function findAllOrderBy($champ, $ordre, $table=""): array{
+        $this->verifierChamp($champ, $table);
         if($table==""){
             return $this->createQueryBuilder('f')
-                    ->orderBy('f.'.$champ, $ordre)
+                    ->orderBy('f.'.$champ, $this->sens($ordre))
                     ->getQuery()
                     ->getResult();
         }else{
             return $this->createQueryBuilder('f')
                     ->join('f.'.$table, 't')
-                    ->orderBy('t.'.$champ, $ordre)
+                    ->orderBy('t.'.$champ, $this->sens($ordre))
                     ->getQuery()
                     ->getResult();            
         }
@@ -59,6 +80,7 @@ class FormationRepository extends ServiceEntityRepository
      * @return Formation[]
      */
     public function findByContainValue($champ, $valeur, $table=""): array{
+        $this->verifierChamp($champ, $table);
         if($valeur==""){
             return $this->findAll();
         }

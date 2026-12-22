@@ -14,7 +14,7 @@
                 {{ playlist.description|nl2br }}
         </div>
         <br>
-        <strong> Nb formation{{playlist.formations|length}}<strong>
+        <p><strong>Nombre de formations :</strong> {{ playlist.formations|length }}</p>
         <div class="col">
             <!-- boucle sur l'affichage des formations -->
             {% for formation in playlistformations %}
@@ -22,7 +22,7 @@
                     <div class="col-md-auto">
                         {% if formation.miniature %}
                             <a href="{{ path('formations.showone', {id:formation.id}) }}">
-                                <img alt= "image nimature"src="{{ formation.miniature }}">
+                                <img alt="Miniature de {{ formation.title }}" src="{{ formation.miniature }}">
                             </a>
                         {% endif %}  
                     </div>

@@ -19,7 +19,10 @@ class PlaylistRepositoryTest extends KernelTestCase{
     public function testfindAllOrderByNbFormation(){
         $repository=$this->getRepository(); 
         $playlist=$repository->findAllOrderByNbFormation('ASC'); 
-        $this->assertEquals('3',$playlist[0]->getId()); 
+        $nombres = array_map(fn ($p) => count($p->getFormations()), $playlist);
+        $attendu = $nombres;
+        sort($attendu);
+        $this->assertSame($attendu, $nombres);
     }
     
 }

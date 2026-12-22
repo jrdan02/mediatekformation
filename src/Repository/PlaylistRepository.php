@@ -5,12 +5,31 @@ namespace App\Repository;
 use App\Entity\Playlist;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * @extends ServiceEntityRepository<Playlist>
  */
 class PlaylistRepository extends ServiceEntityRepository
 {
+    /** Champs autorisés : ils viennent de l'URL et sont écrits dans la requête. */
+    private const CHAMPS = [
+        '' => ['name'],
+        'categories' => ['id', 'name'],
+    ];
+
+    private function verifierChamp(string $champ, string $table): void
+    {
+        if (!in_array($champ, self::CHAMPS[$table] ?? [], true)) {
+            throw new NotFoundHttpException('Champ inconnu.');
+        }
+    }
+
+    private function sens(string $ordre): string
+    {
+        return strtoupper($ordre) === 'DESC' ? 'DESC' : 'ASC';
+    }
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Playlist::class);
@@ -38,7 +57,7 @@ class PlaylistRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('p')
                 ->leftjoin('p.formations', 'f')
                 ->groupBy('p.id')
-                ->orderBy('p.name', $ordre)
+                ->orderBy('p.name', $this->sens($ordre))
                 ->getQuery()
                 ->getResult();
     } 
@@ -54,7 +73,7 @@ class PlaylistRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('p')
             ->leftjoin('p.formations', 'f')
             ->groupBy('p.id')
-            ->orderBy('COUNT(f.id)', $ordre)
+            ->orderBy('COUNT(f.id)', $this->sens($ordre))
             ->getQuery()
              ->getResult();
             
@@ -71,6 +90,7 @@ class PlaylistRepository extends ServiceEntityRepository
      * @return Playlist[]
      */
     public function findByContainValue($champ, $valeur, $table=""): array{
+        $this->verifierChamp($champ, $table);
         if($valeur==""){
             return $this->findAllOrderByName('ASC');
         }    

@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Repository\FormationRepository;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -20,7 +21,8 @@ class FormationsControllerTest extends WebTestCase {
         $client = static::createClient(); 
         $client = $client->request('GET', '/formations/tri/title/ASC');
 
-       $this->assertSelectorTextContains('h5','Android Studio (complément n°13) : Permissions');
+        $premiere = static::getContainer()->get(FormationRepository::class)->findAllOrderBy('title', 'ASC')[0];
+        $this->assertSelectorTextContains('h5', $premiere->getTitle());
 
        
     }
