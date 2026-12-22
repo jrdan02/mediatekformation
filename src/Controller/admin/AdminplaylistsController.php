@@ -59,7 +59,7 @@ use Symfony\Component\HttpFoundation\Response;
      *
      * @return Response
      */
-     #[Route('admin/playlist', name:'admin.playlist')]
+     #[Route('/admin/playlist', name:'admin.playlist')]
     
     public function index():Response{
         $playlists=$this->playlistRespository->findAllOrderByName('ASC');
@@ -72,8 +72,6 @@ use Symfony\Component\HttpFoundation\Response;
                     ]);
     }
 
-    #[Route('/admin/playlists/index/tri/{champ}/{ordre}/{table}',  name: 'admin.playlist.sort')]
-    
     /**
      *  trie pas ordre crosaint de deconsant 
      *
@@ -95,7 +93,7 @@ use Symfony\Component\HttpFoundation\Response;
                 $playlists= $this->playlistRespository->findAllOrderByNbFormation($ordre);
                 break;
             default:
-                $playlists=$this->playlistRespository->find('ASC');
+                $playlists=$this->playlistRespository->findAllOrderByName('ASC');
                 break;  
                  }
                 $categories = $this->categorieRepository->findAll();
@@ -143,11 +141,14 @@ use Symfony\Component\HttpFoundation\Response;
      #[Route('/admin/playlist/edit/{id}', name: 'admin.playlist.edit')]
      public function edit(int $id , Request $request):Response{
         $playlist=$this->playlistRespository->find($id); 
+        if (!$playlist) {
+            throw $this->createNotFoundException('Playlist introuvable.');
+        }
 
         $formplaylist=$this->createForm(PlaylistType::class, $playlist); 
          $formplaylist->handleRequest($request);
         if($formplaylist->isSubmitted()&& $formplaylist->isValid()){
-            $this->playlistRespository->add($playlist, true);
+            $this->playlistRespository->add($playlist);
             return $this->redirectToRoute('admin.playlist');
         }
          return $this->render("admin/playlists/playlist.edit.html.twig", [
@@ -171,7 +172,7 @@ use Symfony\Component\HttpFoundation\Response;
 
         $formplaylist->handleRequest($request);
         if($formplaylist->isSubmitted()&& $formplaylist->isValid()){
-            $this->playlistRespository->add($playlist, true);
+            $this->playlistRespository->add($playlist);
             return $this->redirectToRoute('admin.playlist');
         }
          return $this->render("admin/playlists/playlist.add.html.twig", [
@@ -192,15 +193,18 @@ use Symfony\Component\HttpFoundation\Response;
      * @return Response
      */
     
-    #[Route('/admin/playlist/suppr/{id}', name: 'admin.playlist.suppr')]        
+    #[Route('/admin/playlist/suppr/{id}', name: 'admin.playlist.suppr', methods: ['POST'])]
        
-        public function delete(Playlist $playlist): Response {
+        public function delete(Playlist $playlist, Request $request): Response {
+         if (!$this->isCsrfTokenValid('delete' . $playlist->getId(), $request->request->get('_token'))) {
+            return $this->redirectToRoute('admin.playlist');
+         }
          $formationRata = $this->formationRepository->findAllForOnePlaylist($playlist->getId()); 
 
          if(count($formationRata) > 0) {
-         $this->addFlash('Attension', 'impossible de supprimer car liée à une formation');
+         $this->addFlash('attention', 'Impossible de supprimer cette playlist : elle contient des formations.');
          } else {
-            $this->playlistRespository->remove($playlist, true);
+            $this->playlistRespository->remove($playlist);
          }
          return $this->redirectToRoute('admin.playlist');
     }

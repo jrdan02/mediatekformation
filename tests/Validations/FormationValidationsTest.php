@@ -33,7 +33,7 @@ class FormationValidationsTest extends KernelTestCase{
         self::bootKernel(); 
         $valide=static::getContainer()->get(ValidatorInterface::class);
         $formation=$this->formation();
-        $formation->setPublishedAt(new \DateTime("2026-04-12 18:00:12"));
+        $formation->setPublishedAt(new \DateTime("+1 day"));
         $errors = $valide->validate($formation);
 
         $this->assertGreaterThan(0, count($errors));

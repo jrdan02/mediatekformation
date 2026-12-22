@@ -1,14 +1,22 @@
-
-on: push
 name: Deploy mediatekformation
+
+# Mise en ligne uniquement quand main change, et jamais deux à la fois.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploiement
+  cancel-in-progress: false
+
 jobs:
   web-deploy:
-    name: Deploy  to server
+    name: Deploy to server
     runs-on: ubuntu-latest
     steps:
       - name: Get latest code
-        uses: actions/checkout@v2
-    
+        uses: actions/checkout@v4
+
       - name: Sync files
         uses: SamKirkland/FTP-Deploy-Action@4.3.0
         with:

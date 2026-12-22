@@ -19,10 +19,11 @@
                         <h5 class="text-info">{{ categorie.name }}</h5>
                     </td>
                     <td class="text-start">
-                        <a href="{{ path('admin.categorie.suppr', {'id': categorie.id}) }}"
-                           class="btn btn-danger">
-                            Supprimer
-                        </a>
+                        <form method="post" action="{{ path('admin.categorie.suppr', {'id': categorie.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ categorie.id) }}">
+                            <button type="submit" class="btn btn-danger"
+                                    onclick="return confirm('Voulez-vous vraiment supprimer cette catégorie ?');">Supprimer</button>
+                        </form>
                     </td>
                 </tr>
             {% endfor %}

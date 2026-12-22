@@ -68,6 +68,9 @@ class FormationsController extends AbstractController {
     #[Route('/formations/formation/{id}', name: 'formations.showone')]
     public function showOne($id): Response{
         $formation = $this->formationRepository->find($id);
+        if (!$formation) {
+            throw $this->createNotFoundException('Formation introuvable.');
+        }
         return $this->render("pages/formation.html.twig", [
             'formation' => $formation
         ]);        

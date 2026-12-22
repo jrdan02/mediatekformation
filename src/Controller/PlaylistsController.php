@@ -63,12 +63,11 @@ class PlaylistsController extends AbstractController {
                 $playlists = $this->playlistRepository->findAllOrderByName($ordre);
                 break;
             case "nbformations":
-             $playlists = $this->playlistRepository->findAllOrderByNbFormations($ordre);
+                $playlists = $this->playlistRepository->findAllOrderByNbFormation($ordre);
                 break;
             default:
-                $playlists=$this->playlistRepository->find('ASC'    );
+                $playlists = $this->playlistRepository->findAllOrderByName('ASC');
                 break;
-
         }
         $categories = $this->categorieRepository->findAll();
         return $this->render("pages/playlists.html.twig", [
@@ -92,6 +91,9 @@ class PlaylistsController extends AbstractController {
     #[Route('/playlists/playlist/{id}', name: 'playlists.showone')]
     public function showOne($id): Response{
         $playlist = $this->playlistRepository->find($id);
+        if (!$playlist) {
+            throw $this->createNotFoundException('Playlist introuvable.');
+        }
         $playlistCategories = $this->categorieRepository->findAllForOnePlaylist($id);
         $playlistFormations = $this->formationRepository->findAllForOnePlaylist($id);
         return $this->render("pages/playlist.html.twig", [

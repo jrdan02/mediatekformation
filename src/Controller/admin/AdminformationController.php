@@ -122,6 +122,9 @@ use Symfony\Component\HttpFoundation\Response;
          */
         public function edit(int $id , Request $request):Response{
             $formation=$this->formationRepository->find($id);
+            if (!$formation) {
+                throw $this->createNotFoundException('Formation introuvable.');
+            }
 
             $formformation=$this->createForm(FormationType::class, $formation);
             $formformation->handleRequest($request);
@@ -142,7 +145,7 @@ use Symfony\Component\HttpFoundation\Response;
         
             $formFormation->handleRequest($request);
           if($formFormation->isSubmitted() && $formFormation->isValid()) {
-            $this->formationRepository->add($formation, true);
+            $this->formationRepository->add($formation);
             return $this->redirectToRoute('admin.formation');
         }
         
@@ -150,18 +153,18 @@ use Symfony\Component\HttpFoundation\Response;
             'formformation' => $formFormation->createView()
         ]);
     }
-    #[Route('/admin/formation.suppr/{id}', name: 'admin.formation.suppr')]
+    #[Route('/admin/formation.suppr/{id}', name: 'admin.formation.suppr', methods: ['POST'])]
         /**
          * suupier d'un formation 
          *
          * @param  mixed $id
          * @return Response
          */
-        public function delete(int $id) :Response{
+        public function delete(int $id, Request $request) :Response{
 
             $formation= $this->formationRepository->find($id);
 
-            if($formation){
+            if($formation && $this->isCsrfTokenValid('delete' . $id, $request->request->get('_token'))){
                 $this->formationRepository->remove($formation);
             }
             return $this->redirectToRoute("admin.formation");

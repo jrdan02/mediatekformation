@@ -25,7 +25,7 @@ class Formation
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     #[Assert\NotNull(message: "La date de publication est requise")]
-    #[Assert\LessThanOrEqual(value: "today", message: "La date ne peut pas être postérieure à aujourd'hui.")]
+    #[Assert\LessThanOrEqual(value: "now", message: "La date ne peut pas être postérieure à aujourd'hui.")]
     private ?\DateTimeInterface $publishedAt = null;
 
     #[ORM\Column(length: 100, nullable: true)]
@@ -121,7 +121,7 @@ class Formation
         return self::CHEMIN_IMAGE.$this->videoId."/hqdefault.jpg";
     }
     
-    public function getPlaylist(): ?playlist
+    public function getPlaylist(): ?Playlist
     {
         return $this->playlist;
     }

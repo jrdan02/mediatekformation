@@ -47,15 +47,17 @@ use Symfony\Component\HttpFoundation\Response;
         public function ajouterCategorie(Request $request): Response
         {
             if ($this->isCsrfTokenValid('categorie', $request->get('_token'))) {
-                $name = $request->get('nom');
+                $name = trim((string) $request->request->get('nom'));
                 $existingName = $this->categorieRepository->findAllForOneName($name);
 
-                if (empty($existingName)) {
+                if ($name === '') {
+                    $this->addFlash('attention', 'Le nom de la catégorie est obligatoire.');
+                } elseif (empty($existingName)) {
                     $categorie = new Categorie();
                     $categorie->setName($name);
-                    $this->categorieRepository->add($categorie, true);
+                    $this->categorieRepository->add($categorie);
                 } else {
-                    $this->addFlash('Attention', 'imposible de ajoute il exite deja');
+                    $this->addFlash('attention', 'Impossible d’ajouter cette catégorie : elle existe déjà.');
                 }
             }
 
@@ -65,14 +67,18 @@ use Symfony\Component\HttpFoundation\Response;
 
 
 
-       #[Route('/admin/categorie/suppr/{id}', name: 'admin.categorie.suppr')] 
+       #[Route('/admin/categorie/suppr/{id}', name: 'admin.categorie.suppr', methods: ['POST'])]
 
-       public function delete(Categorie $categorie){
+       public function delete(Categorie $categorie, Request $request): Response{
+
+       if (!$this->isCsrfTokenValid('delete' . $categorie->getId(), $request->request->get('_token'))) {
+            return $this->redirectToRoute('admin.categories');
+       }
 
        if($categorie->getFormations()->isEmpty()){
             $this->categorieRepository->remove($categorie); 
         }else{
-              $this->addFlash('attention', 'la categorie est lie a formation');
+              $this->addFlash('attention', 'Impossible de supprimer cette catégorie : elle est liée à des formations.');
         }
         return $this->redirectToRoute('admin.categories');
          
